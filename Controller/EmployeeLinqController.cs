@@ -71,7 +71,7 @@ public class EmployeeLinqController : ControllerBase
     }
 
     [HttpPost("BulkInsert")]
-    public async Task<IActionResult> BulkInsert(List<CreateEmployeeDto> employees)
+    public async Task<IActionResult> BulkInsert([FromBody]List<CreateEmployeeDto> employees)
     {
         if (employees == null || !employees.Any())
         {
