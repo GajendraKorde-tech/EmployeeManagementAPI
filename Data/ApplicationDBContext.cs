@@ -1,6 +1,6 @@
 ﻿
-using Microsoft.EntityFrameworkCore;
 using EmployeeAPI.Entities;
+using Microsoft.EntityFrameworkCore;
 
 namespace EmployeeAPI.Data;
 
@@ -31,7 +31,10 @@ public class ApplicationDBContext : DbContext
             if (entry.State == EntityState.Added)
             {
                 entry.Entity.CreatedDate = DateTime.UtcNow;
-                entry.Entity.CreatedBy = "System";
+                if (string.IsNullOrWhiteSpace(entry.Entity.CreatedBy))
+                {
+                    entry.Entity.CreatedBy = "System";
+                }
                 // New record should not have update details
                 entry.Entity.UpdatedDate = null;
                 entry.Entity.UpdatedBy = null;
@@ -39,7 +42,10 @@ public class ApplicationDBContext : DbContext
             else if (entry.State == EntityState.Modified)
             {
                 entry.Entity.UpdatedDate = DateTime.UtcNow;
-                entry.Entity.UpdatedBy = "System";
+                if (string.IsNullOrWhiteSpace(entry.Entity.UpdatedBy))
+                {
+                    entry.Entity.UpdatedBy = "System";
+                }
 
                 entry.Property(x => x.CreatedDate).IsModified = false;
                 entry.Property(x => x.CreatedBy).IsModified = false;

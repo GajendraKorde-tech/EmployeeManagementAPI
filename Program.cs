@@ -1,5 +1,6 @@
 
 using EmployeeAPI.Data;
+using EmployeeAPI.Repositories;
 using EmployeeAPI.Services;
 using Microsoft.EntityFrameworkCore;
 
@@ -15,7 +16,8 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
 // Register EF Core DbContext
 builder.Services.AddDbContext<ApplicationDBContext>(options => options.UseSqlServer(connectionString));
 
-// Register service with interface
+// Register repository and service with interfaces
+builder.Services.AddScoped<IEmployeeLinqRepository, EmployeeLinqRepository>();
 builder.Services.AddScoped<IEmployeeLinqService, EmployeeLinqService>();
 
 // Configure Swagger

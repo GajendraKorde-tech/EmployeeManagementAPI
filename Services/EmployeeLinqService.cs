@@ -1,103 +1,95 @@
-﻿using EmployeeAPI.Data;
 using EmployeeAPI.DTOs;
 using EmployeeAPI.Entities;
-using Microsoft.EntityFrameworkCore;
+using EmployeeAPI.Repositories;
+
 namespace EmployeeAPI.Services;
 
 public class EmployeeLinqService : IEmployeeLinqService
 {
-    private readonly ApplicationDBContext _context;
-    public EmployeeLinqService(ApplicationDBContext context)
+    private readonly IEmployeeLinqRepository _employeeRepository;
+
+    public EmployeeLinqService(IEmployeeLinqRepository employeeRepository)
     {
-        _context = context;
+        _employeeRepository = employeeRepository;
     }
 
     public async Task<List<EmployeeLinq>> GetAllEmployeeAsync()
     {
-        var employees= await _context.EmployeeLinqs
-            //.Where(e => e.IsActive) 
-            .ToListAsync();
-
-            return employees;
-    }
-   public async Task<EmployeeLinq?>GetByIdAsync(int empId)
-    {
-        var employees = await _context.EmployeeLinqs
-            .FirstOrDefaultAsync(e => e.EmpId == empId && e.IsActive);
-        return employees;
+        return await _employeeRepository.GetAllAsync();
     }
 
-    public async Task<EmployeeLinq?>CreateEmployeeAsync(CreateEmployeeDto employeeDto)
+    public async Task<EmployeeLinq?> GetByIdAsync(int empId)
     {
-        var exists = await _context.EmployeeLinqs
-            .AnyAsync(e => e.EmailID == employeeDto.EmailID);
-        
-        if(exists)
+        return await _employeeRepository.GetByIdAsync(empId);
+    }
+
+    public async Task<EmployeeLinq?> CreateEmployeeAsync(CreateEmployeeDto employeeDto)
+    {
+        var exists = await _employeeRepository.EmailExistsAsync(employeeDto.EmailID);
+        if (exists)
         {
             return null;
         }
 
         var employee = new EmployeeLinq
         {
-            Name = employeeDto.Name,
+            Name = employeeDto.Name ?? string.Empty,
             Address = employeeDto.Address,
             Designation = employeeDto.Designation,
             Salary = employeeDto.Salary,
             EmailID = employeeDto.EmailID,
-            IsActive=true
+            IsActive = employeeDto.IsActive,
+            CreatedBy = string.IsNullOrWhiteSpace(employeeDto.CreatedBy) ? "System" : employeeDto.CreatedBy
         };
 
-        await _context.EmployeeLinqs.AddAsync(employee);
-        await _context.SaveChangesAsync();
-
-        return employee;
+        return await _employeeRepository.AddAsync(employee);
     }
+
     public async Task<int> BulkInsert(List<CreateEmployeeDto> employees)
     {
         var employeeList = employees.Select(x => new EmployeeLinq
         {
-            Name = x.Name,
+            Name = x.Name ?? string.Empty,
             Address = x.Address,
             Designation = x.Designation,
             Salary = x.Salary,
             EmailID = x.EmailID,
-            IsActive = true
+            IsActive = x.IsActive,
+            CreatedBy = string.IsNullOrWhiteSpace(x.CreatedBy) ? "System" : x.CreatedBy
         }).ToList();
 
-        await _context.EmployeeLinqs.AddRangeAsync(employeeList);
-
-        await _context.SaveChangesAsync();
-
-        return employeeList.Count;
+        return await _employeeRepository.AddRangeAsync(employeeList);
     }
 
-    public async Task<EmployeeLinq?> UpdateEmployeeAsync(int empId,UpdateEmployeeDto employeeDto)
+    public async Task<EmployeeLinq?> UpdateEmployeeAsync(int empId, UpdateEmployeeDto employeeDto)
     {
-        var employee = await _context.EmployeeLinqs.FirstOrDefaultAsync(e => e.EmpId == empId && e.IsActive);
-
-        if(employee == null)
+        var employee = await _employeeRepository.GetByIdAsync(empId);
+        if (employee == null)
         {
             return null;
         }
-       employee.Name= employeeDto.Name;
-       employee.Address= employeeDto.Address;
-       employee.Designation= employeeDto.Designation;
-       employee.Salary= employeeDto.Salary;
-       employee.EmailID = employeeDto.EmailID;
 
-        await _context.SaveChangesAsync();
-        return employee;
+        employee.Name = employeeDto.Name;
+        employee.Address = employeeDto.Address;
+        employee.Designation = employeeDto.Designation;
+        employee.Salary = employeeDto.Salary;
+        employee.EmailID = employeeDto.EmailID;
+        employee.IsActive = employeeDto.IsActive;
+        employee.UpdatedBy = string.IsNullOrWhiteSpace(employeeDto.UpdatedBy) ? "System" : employeeDto.UpdatedBy;
+
+        return await _employeeRepository.UpdateAsync(employee);
     }
+
     public async Task<bool> DeleteEmployeeAsync(int empId)
     {
-        var employee= await _context.EmployeeLinqs.FirstOrDefaultAsync(e=>e .EmpId == empId && e.IsActive);
-
-        if(employee == null)
+        var employee = await _employeeRepository.GetByIdAsync(empId);
+        if (employee == null)
         {
             return false;
         }
+
         employee.IsActive = false;
-        await _context.SaveChangesAsync();
+        await _employeeRepository.UpdateAsync(employee);
         return true;
     }
 }
