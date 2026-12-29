@@ -33,7 +33,7 @@ public class ApplicationDBContext : DbContext
                 entry.Entity.CreatedDate = DateTime.UtcNow;
                 if (string.IsNullOrWhiteSpace(entry.Entity.CreatedBy))
                 {
-                    entry.Entity.CreatedBy = "System";
+                    entry.Entity.CreatedBy = "1";
                 }
                 // New record should not have update details
                 entry.Entity.UpdatedDate = null;
@@ -44,7 +44,7 @@ public class ApplicationDBContext : DbContext
                 entry.Entity.UpdatedDate = DateTime.UtcNow;
                 if (string.IsNullOrWhiteSpace(entry.Entity.UpdatedBy))
                 {
-                    entry.Entity.UpdatedBy = "System";
+                    entry.Entity.UpdatedBy = "1";
                 }
 
                 entry.Property(x => x.CreatedDate).IsModified = false;

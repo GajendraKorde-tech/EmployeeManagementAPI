@@ -1,3 +1,4 @@
+using AutoMapper;
 using EmployeeAPI.DTOs;
 using EmployeeAPI.Entities;
 using EmployeeAPI.Repositories;
@@ -7,10 +8,12 @@ namespace EmployeeAPI.Services;
 public class EmployeeLinqService : IEmployeeLinqService
 {
     private readonly IEmployeeLinqRepository _employeeRepository;
+    private readonly IMapper _mapper;
 
-    public EmployeeLinqService(IEmployeeLinqRepository employeeRepository)
+    public EmployeeLinqService(IEmployeeLinqRepository employeeRepository, IMapper mapper)
     {
         _employeeRepository = employeeRepository;
+        _mapper = mapper;
     }
 
     public async Task<List<EmployeeLinq>> GetAllEmployeeAsync()
@@ -31,32 +34,14 @@ public class EmployeeLinqService : IEmployeeLinqService
             return null;
         }
 
-        var employee = new EmployeeLinq
-        {
-            Name = employeeDto.Name ?? string.Empty,
-            Address = employeeDto.Address,
-            Designation = employeeDto.Designation,
-            Salary = employeeDto.Salary,
-            EmailID = employeeDto.EmailID,
-            IsActive = employeeDto.IsActive,
-            CreatedBy = string.IsNullOrWhiteSpace(employeeDto.CreatedBy) ? "System" : employeeDto.CreatedBy
-        };
+        var employee = _mapper.Map<EmployeeLinq>(employeeDto);
 
         return await _employeeRepository.AddAsync(employee);
     }
 
     public async Task<int> BulkInsert(List<CreateEmployeeDto> employees)
     {
-        var employeeList = employees.Select(x => new EmployeeLinq
-        {
-            Name = x.Name ?? string.Empty,
-            Address = x.Address,
-            Designation = x.Designation,
-            Salary = x.Salary,
-            EmailID = x.EmailID,
-            IsActive = x.IsActive,
-            CreatedBy = string.IsNullOrWhiteSpace(x.CreatedBy) ? "System" : x.CreatedBy
-        }).ToList();
+        var employeeList = _mapper.Map<List<EmployeeLinq>>(employees);
 
         return await _employeeRepository.AddRangeAsync(employeeList);
     }
@@ -69,13 +54,7 @@ public class EmployeeLinqService : IEmployeeLinqService
             return null;
         }
 
-        employee.Name = employeeDto.Name;
-        employee.Address = employeeDto.Address;
-        employee.Designation = employeeDto.Designation;
-        employee.Salary = employeeDto.Salary;
-        employee.EmailID = employeeDto.EmailID;
-        employee.IsActive = employeeDto.IsActive;
-        employee.UpdatedBy = string.IsNullOrWhiteSpace(employeeDto.UpdatedBy) ? "System" : employeeDto.UpdatedBy;
+        _mapper.Map(employeeDto, employee);
 
         return await _employeeRepository.UpdateAsync(employee);
     }

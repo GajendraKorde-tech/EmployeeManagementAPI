@@ -1,5 +1,6 @@
 
 using EmployeeAPI.Data;
+using EmployeeAPI.Mappings;
 using EmployeeAPI.Repositories;
 using EmployeeAPI.Services;
 using Microsoft.EntityFrameworkCore;
@@ -19,6 +20,9 @@ builder.Services.AddDbContext<ApplicationDBContext>(options => options.UseSqlSer
 // Register repository and service with interfaces
 builder.Services.AddScoped<IEmployeeLinqRepository, EmployeeLinqRepository>();
 builder.Services.AddScoped<IEmployeeLinqService, EmployeeLinqService>();
+
+// Register AutoMapper
+builder.Services.AddAutoMapper(cfg => cfg.AddProfile<EmployeeProfile>());
 
 // Configure Swagger
 builder.Services.AddEndpointsApiExplorer();
