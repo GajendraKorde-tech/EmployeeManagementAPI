@@ -6,8 +6,10 @@ An **ASP.NET Core Web API** for managing employee records using **Entity Framewo
 
 - **.NET 10** (`net10.0`) / **ASP.NET Core Web API**
 - **Entity Framework Core** (`Microsoft.EntityFrameworkCore.SqlServer`)
+- **AutoMapper** (`AutoMapper`)
 - **SQL Server / LocalDB**
 - **Swagger / OpenAPI** (`Swashbuckle.AspNetCore`)
+- **xUnit & Moq** (Unit Testing)
 
 ## Project Structure
 
@@ -23,12 +25,18 @@ EmployeeManagementAPI/
 ├── Entities/
 │   ├── BaseEntity.cs                  # Audit fields (CreatedDate, CreatedBy, UpdatedDate, UpdatedBy)
 │   └── EmployeeLinq.cs                # Employee entity model
+├── Mappings/
+│   └── EmployeeProfile.cs             # AutoMapper profile (DTOs -> EmployeeLinq)
 ├── Repositories/
 │   ├── IEmployeeLinqRepository.cs     # Repository interface
 │   └── EmployeeLinqRepository.cs      # EF Core data access implementation
 ├── Services/
 │   ├── IEmployeeLinqService.cs        # Service interface
 │   └── EmployeeLinqService.cs         # Business logic & validation
+├── EmployeeAPI.Tests/
+│   ├── EmployeeLinqControllerTests.cs # Controller unit tests
+│   ├── EmployeeLinqServiceTests.cs    # Service & AutoMapper unit tests
+│   └── EmployeeAPI.Tests.csproj
 ├── Properties/
 │   └── launchSettings.json
 ├── appsettings.json
@@ -38,10 +46,12 @@ EmployeeManagementAPI/
 ## Key Features
 
 - **Layered Architecture:** Separation of concerns across Controller, Service, and Repository layers.
+- **AutoMapper Integration:** `EmployeeProfile` maps `CreateEmployeeDto` and `UpdateEmployeeDto` to `EmployeeLinq` and defaults blank `CreatedBy` / `UpdatedBy` values to `"1"`.
 - **Automatic Audit Fields:** `ApplicationDBContext` automatically sets `CreatedDate`, `CreatedBy`, `UpdatedDate`, and `UpdatedBy` on `SaveChanges` / `SaveChangesAsync`.
 - **Soft Delete:** Deleting an employee sets `IsActive = false` instead of permanently removing the record.
 - **Duplicate Email Prevention:** Prevents creating an employee with an existing `EmailID`.
 - **Bulk Insert:** Supports inserting multiple employees in a single request.
+- **Unit Tests:** Controller and service unit tests in `EmployeeAPI.Tests` using xUnit and Moq.
 
 ## API Endpoints
 
@@ -112,3 +122,9 @@ dotnet run --launch-profile https
 Then open Swagger UI in your browser:
 - **HTTPS:** `https://localhost:7170/swagger`
 - **HTTP:** `http://localhost:5102/swagger`
+
+### 4. Run Unit Tests
+
+```powershell
+dotnet test
+```
